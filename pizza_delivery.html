@@ -365,7 +365,7 @@
                 <div class="hud-item timer" id="timer">60s</div>
                 <div class="hud-item delivery-count" id="deliveryCount">0/8</div>
                 <div class="hud-item score" id="score">Score: 0</div>
-                <div class="hud-item" style="color: #2ecc71; font-size: 18px;" id="money">💰 $0</div>
+                <div class="hud-item" style="color: #2ecc71; font-size: 18px;" id="money">💰 D0</div>
             </div>
             
             <div class="instructions" id="instructions">
@@ -384,19 +384,19 @@
 
             <div class="shop-overlay" id="shopOverlay">
                 <div class="shop-title">🏪 Vehicle Shop</div>
-                <div class="current-money">💰 Money: $<span id="shopMoney">0</span></div>
+                <div class="current-money">💰 Doolers: D<span id="shopMoney">0</span></div>
                 <div class="shop-vehicles" id="shopVehicles"></div>
                 <div class="shop-close">Press Y to close shop</div>
             </div>
             
             <div class="shop-overlay" id="ownerPanel" style="background-color: rgba(20, 20, 20, 0.96);">
                 <div class="shop-title" style="color: #ffd700;">👑 Owner Panel</div>
-                <div class="current-money">💰 Money: $<span id="ownerMoney">0</span></div>
+                <div class="current-money">💰 Doolers: D<span id="ownerMoney">0</span></div>
                 <div style="padding: 20px; color: white; font-size: 16px;">
                     <div style="margin: 10px 0;">
-                        <button style="padding: 10px 15px; margin: 5px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;" onclick="addMoney(100)">Add $100</button>
-                        <button style="padding: 10px 15px; margin: 5px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;" onclick="addMoney(500)">Add $500</button>
-                        <button style="padding: 10px 15px; margin: 5px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;" onclick="addMoney(1000)">Add $1000</button>
+                        <button style="padding: 10px 15px; margin: 5px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;" onclick="addMoney(100)">Add D100</button>
+                        <button style="padding: 10px 15px; margin: 5px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;" onclick="addMoney(500)">Add D500</button>
+                        <button style="padding: 10px 15px; margin: 5px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;" onclick="addMoney(1000)">Add D1000</button>
                     </div>
                     <div style="margin: 15px 0; padding-top: 15px; border-top: 2px solid #ffd700;">
                         <button style="padding: 10px 15px; margin: 5px; background-color: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;" onclick="unlockPattyWagon()">🍔 Unlock Patty Wagon</button>
@@ -451,14 +451,14 @@
 
         // Vehicle system
         const vehicles = [
-            { id: 'bike', name: '🚲 Bike', speed: 2.5, price: 1000, unlocked: true, boxSize: 0.8 },
+            { id: 'bike', name: '🚲 Bike', speed: 1.7, price: 1000, unlocked: true, boxSize: 0.8 },
             { id: 'scooter', name: '🛵 Scooter', speed: 3.2, price: 1200, unlocked: false, boxSize: 0.95 },
-            { id: 'car', name: '🚗 Car', speed: 4.0, price: 1500, unlocked: false, boxSize: 1.2 },
-            { id: 'truck', name: '🚚 Truck', speed: 3.0, price: 1800, unlocked: false, boxSize: 1.5 },
+            { id: 'car', name: '🚗 Car', speed: 4.0, price: 4500, unlocked: false, boxSize: 1.2 },
+            { id: 'truck', name: '🚚 Truck', speed: 3.0, price: 5400, unlocked: false, boxSize: 1.5 },
             { id: 'pattywagon', name: '🍔 Patty Wagon', speed: 4.8, price: 2500, unlocked: false, boxSize: 1.3 }, // Best car
-            { id: 'van', name: '🚐 Van', speed: 3.5, price: 1400, unlocked: false, boxSize: 1.1 },
-            { id: 'bus', name: '🚌 Bus', speed: 2.8, price: 1600, unlocked: false, boxSize: 1.4 },
-            { id: 'taxi', name: '🚕 Taxi', speed: 4.2, price: 1300, unlocked: false, boxSize: 0.9 },
+            { id: 'van', name: '🚐 Van', speed: 3.5, price: 4200, unlocked: false, boxSize: 1.1 },
+            { id: 'bus', name: '🚌 Bus', speed: 2.8, price: 4800, unlocked: false, boxSize: 1.4 },
+            { id: 'taxi', name: '🚕 Taxi', speed: 4.2, price: 3900, unlocked: false, boxSize: 0.9 },
             // 10 New Cars
             { id: 'sports', name: '🏎️ Sports Car', speed: 4.5, price: 5500, unlocked: false, boxSize: 1.0 },
             { id: 'suv', name: '🚙 SUV', speed: 3.3, price: 4200, unlocked: false, boxSize: 1.3 },
@@ -469,7 +469,7 @@
             { id: 'convertible', name: '🚘 Convertible', speed: 4.3, price: 6500, unlocked: false, boxSize: 1.1 },
             { id: 'jeep', name: '🚙 Jeep', speed: 3.4, price: 4300, unlocked: false, boxSize: 1.2 },
             { id: 'minivan', name: '🚐 Minivan', speed: 3.0, price: 4100, unlocked: false, boxSize: 1.3 },
-            { id: 'racecar', name: '🏁 Racecar', speed: 5.0, price: 8000, unlocked: false, boxSize: 0.9 }
+            { id: 'racecar', name: '🏁 Racecar', speed: 5.0, price: 32000, unlocked: false, boxSize: 0.9 }
         ];
 
         let currentVehicleId = 'bike';
@@ -479,6 +479,11 @@
         let gameState = 'playing'; // 'playing', 'cutscene', 'win'
         let cutsceneStep = 0;
         let cutsceneTimer = 0;
+        // Sprint cooldown variables
+        let sprintStartTime = 0;
+        let cooldownEndTime = 0;
+        let isSprinting = false;
+        let canSprint = true;
 
         // NPCs (people walking around as obstacles)
         let npcs = [];
@@ -487,7 +492,7 @@
         function initNPCs() {
             npcs = [];
             // Create random NPCs walking around in the larger map
-            for (let i = 0; i < 10; i++) {
+            for (let i = 0; i < 25; i++) {
                 npcs.push({
                     x: Math.random() * 780 + 10,
                     y: Math.random() * 780 + 10,
@@ -658,9 +663,37 @@
             const currentVehicle = vehicles.find(v => v.id === currentVehicleId);
             let currentSpeed = currentVehicle ? currentVehicle.speed : 5;
             
-            // Sprint with Shift key
-            if (keys['shift']) {
-                currentSpeed *= 2;
+            // Sprint with Shift key (3 second limit + 15s cooldown)
+            if (keys['shift'] && canSprint) {
+                if (!isSprinting) {
+                    isSprinting = true;
+                    sprintStartTime = Date.now();
+                }
+                
+                // Check if sprint duration has exceeded 3 seconds (3000ms)
+                if (Date.now() - sprintStartTime < 3000) {
+                    currentSpeed *= 2;
+                } else {
+                    // Sprint duration ended, start cooldown
+                    isSprinting = false;
+                    canSprint = false;
+                    cooldownEndTime = Date.now() + 15000; // 15 seconds cooldown
+                }
+            } else {
+                // Reset sprint state when shift is released or cooldown active
+                if (isSprinting) {
+                    isSprinting = false;
+                    // If released early, start cooldown immediately
+                    if (canSprint) {
+                        canSprint = false;
+                        cooldownEndTime = Date.now() + 15000;
+                    }
+                }
+            }
+            
+            // Check cooldown status
+            if (!canSprint && Date.now() > cooldownEndTime) {
+                canSprint = true;
             }
 
             // Forward/backward
@@ -805,7 +838,7 @@
             if (cutsceneStep === 0) minimapCtx.fillText("...So tired...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
             if (cutsceneStep === 1) minimapCtx.fillText("Last one...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
             if (cutsceneStep === 2) minimapCtx.fillText("Back to the shop...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
-            if (cutsceneStep === 3) minimapCtx.fillText("+$115", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 3) minimapCtx.fillText("+D115", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
             
             minimapCtx.textAlign = 'left';
         }
@@ -864,7 +897,7 @@
             if (cutsceneStep === 0) minimapCtx.fillText("...So tired...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
             if (cutsceneStep === 1) minimapCtx.fillText("Last one...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
             if (cutsceneStep === 2) minimapCtx.fillText("Back to the shop...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
-            if (cutsceneStep === 3) minimapCtx.fillText("+$115", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 3) minimapCtx.fillText("+D115", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
             
             minimapCtx.textAlign = 'left';
         }
@@ -887,7 +920,7 @@
         function updateHUD() {
             document.getElementById('score').textContent = 'Score: ' + score;
             document.getElementById('deliveryCount').textContent = pizzasDelivered + '/' + totalCustomers;
-            document.getElementById('money').textContent = '💰 $' + money;
+            document.getElementById('money').textContent = '💰 D' + money;
         }
 
         function updateShopDisplay() {
@@ -938,7 +971,7 @@
                     
                     const price = document.createElement('div');
                     price.className = 'vehicle-price locked';
-                    price.textContent = `$${vehicle.price}`;
+                    price.textContent = `D${vehicle.price}`;
                     card.appendChild(price);
                     
                     if (canBuy) {
@@ -951,7 +984,7 @@
                     } else {
                         const hint = document.createElement('div');
                         hint.style.cssText = 'width:100%; padding:8px; margin-top:8px; background:#555; color:#aaa; border:none; border-radius:4px; text-align:center; font-size:12px;';
-                        hint.textContent = `Need $${vehicle.price - money} more`;
+                        hint.textContent = `Need D${vehicle.price - money} more`;
                         card.appendChild(hint);
                     }
                 }
@@ -976,6 +1009,7 @@
         function addMoney(amount) {
             money += amount;
             updateShopDisplay();
+            saveGame(); // Save progress after earning money
         }
         
         function unlockPattyWagon() {
@@ -994,6 +1028,7 @@
                 vehicle.unlocked = true;
                 currentVehicleId = vehicleId;
                 updateShopDisplay();
+                saveGame(); // Save progress after purchase
             }
         }
 
@@ -1002,6 +1037,37 @@
             if (vehicle && vehicle.unlocked) {
                 currentVehicleId = vehicleId;
                 updateShopDisplay();
+                saveGame(); // Save preference when switching vehicles
+            }
+        }
+        
+        function saveGame() {
+            const unlockedVehicles = vehicles.map(v => v.unlocked);
+            localStorage.setItem('pizzaGameMoney', money);
+            localStorage.setItem('pizzaGameVehicles', JSON.stringify(unlockedVehicles));
+            localStorage.setItem('pizzaGameCurrentVehicle', currentVehicleId);
+        }
+        
+        function loadGame() {
+            const savedMoney = localStorage.getItem('pizzaGameMoney');
+            const savedVehicles = localStorage.getItem('pizzaGameVehicles');
+            const savedVehicleId = localStorage.getItem('pizzaGameCurrentVehicle');
+
+            if (savedMoney !== null) {
+                money = parseInt(savedMoney);
+            }
+            if (savedVehicles !== null) {
+                const unlocked = JSON.parse(savedVehicles);
+                vehicles.forEach((v, i) => {
+                    if (unlocked[i]) v.unlocked = true;
+                });
+            }
+            // Auto-equip last used vehicle if it exists and is unlocked
+            if (savedVehicleId !== null) {
+                const lastVehicle = vehicles.find(v => v.id === savedVehicleId);
+                if (lastVehicle && lastVehicle.unlocked) {
+                    currentVehicleId = savedVehicleId;
+                }
             }
         }
 
@@ -1418,6 +1484,38 @@
             const scaleX = minimapCanvas.width / 1100;
             const scaleY = minimapCanvas.height / 1100;
             
+            // Draw Sprint Bar and Cooldown Timer at the bottom of the minimap
+            const barWidth = minimapCanvas.width * 0.8;
+            const barHeight = 20;
+            const barX = minimapCanvas.width * 0.1;
+            const barY = minimapCanvas.height - 40;
+            
+            // Background bar
+            minimapCtx.fillStyle = '#333';
+            minimapCtx.fillRect(barX, barY, barWidth, barHeight);
+            
+            if (canSprint) {
+                // Green bar (Ready)
+                minimapCtx.fillStyle = '#2ecc71';
+                minimapCtx.fillRect(barX, barY, barWidth, barHeight);
+                minimapCtx.fillStyle = '#fff';
+                minimapCtx.font = '14px Arial';
+                minimapCtx.textAlign = 'center';
+                minimapCtx.fillText("SPRINT READY (Shift)", barX + barWidth / 2, barY + 15);
+            } else {
+                // Red cooldown bar
+                const remaining = Math.max(0, cooldownEndTime - Date.now());
+                const progress = remaining / 15000;
+                minimapCtx.fillStyle = '#e74c3c';
+                minimapCtx.fillRect(barX, barY, barWidth * (1 - progress), barHeight);
+                
+                minimapCtx.fillStyle = '#fff';
+                minimapCtx.font = '14px Arial';
+                minimapCtx.textAlign = 'center';
+                minimapCtx.fillText(`COOLDOWN: ${(remaining / 1000).toFixed(1)}s`, barX + barWidth / 2, barY + 15);
+            }
+            minimapCtx.textAlign = 'left';
+            
             // Draw buildings with colors and height indicators
             buildings.forEach(building => {
                 minimapCtx.fillStyle = building.color;
@@ -1607,6 +1705,7 @@
 
         // Initialize and start
         initBuildings();
+        loadGame(); // Load saved money and cars
         initCustomers();
         initNPCs();
         spawnPlayerRandomly();
