@@ -44,10 +44,10 @@
         }
 
         .minimap-container {
-            width: 85vmin;
-            height: 85vmin;
-            max-width: 750px;
-            max-height: 750px;
+            width: 95vmin;
+            height: 95vmin;
+            max-width: 1100px;
+            max-height: 1100px;
             background: #2c3e50;
             border: 4px solid #333;
             position: relative;
@@ -421,21 +421,21 @@
         canvas.width = 900;
         canvas.height = 600;
         // Make minimap square and larger
-        const mapSize = 700;
+        const mapSize = 1100;
         minimapCanvas.width = mapSize;
         minimapCanvas.height = mapSize;
 
         // Game variables
         let gameActive = true;
-        let timeLeft = 100;
+        let timeLeft = 60;
         let score = 0;
         let pizzasDelivered = 0;
-        const totalCustomers = 12;
+        const totalCustomers = 8;
 
-        // Player
+        // Player (Spawn position set dynamically in restartGame/init)
         const player = {
-            x: 50,
-            y: 50,
+            x: 0,
+            y: 0,
             angle: 0,
             pitch: 0,
             speed: 5,
@@ -451,20 +451,34 @@
 
         // Vehicle system
         const vehicles = [
-            { id: 'bike', name: '🚲 Bike', speed: 2.5, price: 0, unlocked: true, boxSize: 0.8 },
-            { id: 'scooter', name: '🛵 Scooter', speed: 3.2, price: 150, unlocked: false, boxSize: 0.95 },
-            { id: 'car', name: '🚗 Car', speed: 4, price: 400, unlocked: false, boxSize: 1.2 },
-            { id: 'truck', name: '🚚 Truck', speed: 3, price: 800, unlocked: false, boxSize: 1.5 },
-            { id: 'pattywagon', name: '🍔 Patty Wagon', speed: 3.8, price: 1200, unlocked: false, boxSize: 1.3 },
-            { id: 'van', name: '🚐 Van', speed: 3.5, price: 250, unlocked: false, boxSize: 1.1 },
-            { id: 'bus', name: '🚌 Bus', speed: 2.8, price: 600, unlocked: false, boxSize: 1.4 },
-            { id: 'taxi', name: '🚕 Taxi', speed: 4.2, price: 350, unlocked: false, boxSize: 0.9 }
+            { id: 'bike', name: '🚲 Bike', speed: 2.5, price: 1000, unlocked: true, boxSize: 0.8 },
+            { id: 'scooter', name: '🛵 Scooter', speed: 3.2, price: 1200, unlocked: false, boxSize: 0.95 },
+            { id: 'car', name: '🚗 Car', speed: 4.0, price: 1500, unlocked: false, boxSize: 1.2 },
+            { id: 'truck', name: '🚚 Truck', speed: 3.0, price: 1800, unlocked: false, boxSize: 1.5 },
+            { id: 'pattywagon', name: '🍔 Patty Wagon', speed: 4.8, price: 2500, unlocked: false, boxSize: 1.3 }, // Best car
+            { id: 'van', name: '🚐 Van', speed: 3.5, price: 1400, unlocked: false, boxSize: 1.1 },
+            { id: 'bus', name: '🚌 Bus', speed: 2.8, price: 1600, unlocked: false, boxSize: 1.4 },
+            { id: 'taxi', name: '🚕 Taxi', speed: 4.2, price: 1300, unlocked: false, boxSize: 0.9 },
+            // 10 New Cars
+            { id: 'sports', name: '🏎️ Sports Car', speed: 4.5, price: 5500, unlocked: false, boxSize: 1.0 },
+            { id: 'suv', name: '🚙 SUV', speed: 3.3, price: 4200, unlocked: false, boxSize: 1.3 },
+            { id: 'limo', name: '🚘 Limo', speed: 3.1, price: 6000, unlocked: false, boxSize: 1.6 },
+            { id: 'hearse', name: '🚑 Hearse', speed: 2.9, price: 4800, unlocked: false, boxSize: 1.5 },
+            { id: 'ambulance', name: '🚑 Ambulance', speed: 3.6, price: 4600, unlocked: false, boxSize: 1.4 },
+            { id: 'firetruck', name: '🚒 Firetruck', speed: 2.7, price: 5200, unlocked: false, boxSize: 1.7 },
+            { id: 'convertible', name: '🚘 Convertible', speed: 4.3, price: 6500, unlocked: false, boxSize: 1.1 },
+            { id: 'jeep', name: '🚙 Jeep', speed: 3.4, price: 4300, unlocked: false, boxSize: 1.2 },
+            { id: 'minivan', name: '🚐 Minivan', speed: 3.0, price: 4100, unlocked: false, boxSize: 1.3 },
+            { id: 'racecar', name: '🏁 Racecar', speed: 5.0, price: 8000, unlocked: false, boxSize: 0.9 }
         ];
 
         let currentVehicleId = 'bike';
         let shopOpen = false;
         let ownerPanelOpen = false;
         let money = 0;
+        let gameState = 'playing'; // 'playing', 'cutscene', 'win'
+        let cutsceneStep = 0;
+        let cutsceneTimer = 0;
 
         // NPCs (people walking around as obstacles)
         let npcs = [];
@@ -526,23 +540,37 @@
                 { x1: 500, y1: 300, x2: 580, y2: 370, color: '#d35400', customer: true, height: 16 },
                 { x1: 250, y1: 350, x2: 330, y2: 420, color: '#f39c12', customer: true, height: 11 },
                 { x1: 30, y1: 380, x2: 120, y2: 450, color: '#e67e22', customer: true, height: 13 },
-                { x1: 100, y1: 600, x2: 190, y2: 670, color: '#c0392b', customer: true, height: 17 },
-                { x1: 350, y1: 560, x2: 440, y2: 630, color: '#27ae60', customer: true, height: 10 },
-                { x1: 600, y1: 580, x2: 690, y2: 650, color: '#2980b9', customer: true, height: 15 },
-                { x1: 450, y1: 700, x2: 540, y2: 770, color: '#9b59b6', customer: true, height: 14 },
+
                 
                 // Additional city buildings for atmosphere - well spaced
                 { x1: 200, y1: 100, x2: 270, y2: 160, color: '#9b59b6', height: 8 },
-                { x1: 380, y1: 150, x2: 450, y2: 210, color: '#2980b9', height: 20 },
-                { x1: 150, y1: 220, x2: 220, y2: 280, color: '#1abc9c', height: 6 },
-                { x1: 450, y1: 200, x2: 520, y2: 260, color: '#c0392b', height: 10 },
-                { x1: 650, y1: 180, x2: 720, y2: 240, color: '#27ae60', height: 5 },
-                { x1: 550, y1: 430, x2: 620, y2: 490, color: '#f1c40f', height: 17 },
-                { x1: 100, y1: 500, x2: 170, y2: 560, color: '#3498db', height: 7 },
-                { x1: 300, y1: 480, x2: 370, y2: 540, color: '#e74c3c', height: 19 },
-                { x1: 700, y1: 420, x2: 770, y2: 480, color: '#95a5a6', height: 4 },
-                { x1: 400, y1: 600, x2: 470, y2: 660, color: '#34495e', height: 12 },
-                { x1: 200, y1: 680, x2: 270, y2: 740, color: '#16a085', height: 9 },
+                { x1: 850, y1: 50, x2: 920, y2: 120, color: '#7f8c8d', height: 9 },
+                { x1: 950, y1: 150, x2: 1020, y2: 220, color: '#8e44ad', height: 7 },
+                { x1: 850, y1: 300, x2: 920, y2: 370, color: '#16a085', height: 11 },
+                { x1: 1000, y1: 400, x2: 1070, y2: 470, color: '#e67e22', height: 13 },
+                { x1: 900, y1: 550, x2: 970, y2: 620, color: '#3498db', height: 8 },
+                { x1: 1000, y1: 700, x2: 1070, y2: 770, color: '#e74c3c', height: 10 },
+                { x1: 850, y1: 850, x2: 920, y2: 920, color: '#f39c12', height: 6 },
+                { x1: 500, y1: 500, x2: 570, y2: 570, color: '#d35400', height: 12 },
+                { x1: 600, y1: 520, x2: 670, y2: 590, color: '#9b59b6', height: 8 },
+                { x1: 450, y1: 600, x2: 520, y2: 670, color: '#2980b9', height: 14 },
+                { x1: 700, y1: 480, x2: 770, y2: 550, color: '#c0392b', height: 7 },
+                { x1: 50, y1: 50, x2: 110, y2: 110, color: '#7f8c8d', height: 9 },
+                { x1: 130, y1: 130, x2: 180, y2: 180, color: '#8e44ad', height: 7 },
+                { x1: 300, y1: 50, x2: 370, y2: 120, color: '#16a085', height: 11 },
+                { x1: 420, y1: 80, x2: 490, y2: 150, color: '#e67e22', height: 13 },
+                { x1: 50, y1: 250, x2: 120, y2: 320, color: '#3498db', height: 8 },
+                { x1: 180, y1: 300, x2: 250, y2: 370, color: '#e74c3c', height: 10 },
+                { x1: 550, y1: 50, x2: 620, y2: 120, color: '#f39c12', height: 6 },
+                { x1: 700, y1: 100, x2: 780, y2: 180, color: '#1abc9c', height: 12 },
+                { x1: 50, y1: 450, x2: 130, y2: 530, color: '#9b59b6', height: 14 },
+                { x1: 200, y1: 500, x2: 280, y2: 580, color: '#2980b9', height: 7 },
+                { x1: 400, y1: 450, x2: 480, y2: 530, color: '#c0392b', height: 9 },
+                { x1: 650, y1: 400, x2: 720, y2: 470, color: '#27ae60', height: 11 },
+                { x1: 50, y1: 750, x2: 130, y2: 830, color: '#d35400', height: 8 },
+                { x1: 250, y1: 800, x2: 330, y2: 880, color: '#8e44ad', height: 10 },
+                { x1: 500, y1: 750, x2: 580, y2: 830, color: '#16a085', height: 12 },
+                { x1: 700, y1: 700, x2: 790, y2: 790, color: '#e74c3c', height: 6 },
                 
                 // Extra buildings to fill the city
                 { x1: 30, y1: 150, x2: 100, y2: 210, color: '#d32f2f', height: 11 },
@@ -562,15 +590,12 @@
         function initCustomers() {
             customers = [];
             
-            // Get all customer buildings
-            const customerBuildings = buildings.filter(b => b.customer);
-            
-            // Shuffle and pick up to 8 random customer locations
-            const shuffled = customerBuildings.sort(() => Math.random() - 0.5);
-            const selectedBuildings = shuffled.slice(0, Math.min(8, shuffled.length));
+            // Shuffle all buildings and pick 8 random ones to be delivery targets
+            const shuffled = [...buildings].sort(() => Math.random() - 0.5);
+            const targets = shuffled.slice(0, 8);
             
             // Create customers at random building locations
-            selectedBuildings.forEach((building, index) => {
+            targets.forEach((building, index) => {
                 customers.push({
                     x: (building.x1 + building.x2) / 2,
                     y: (building.y1 + building.y2) / 2,
@@ -586,6 +611,20 @@
         
         document.addEventListener('keydown', (e) => {
             keys[e.key.toLowerCase()] = true;
+            
+            // Restart game on 'r' if game is over
+            if (e.key.toLowerCase() === 'r' && (gameState === 'win' || gameState === 'fired')) {
+                // Reset state and restart
+                gameState = 'playing';
+                gameActive = true;
+                timeLeft = 60;
+                score = 0;
+                pizzasDelivered = 0;
+                // money = 0; // Commented out to persist earnings across rounds
+                initCustomers();
+                spawnPlayerRandomly();
+                updateHUD();
+            }
         }, true); // Use capture phase for reliability under pointer lock
 
         window.addEventListener('keyup', (e) => {
@@ -643,11 +682,11 @@
             player.x += player.velocityX;
             player.y += player.velocityY;
 
-            // Boundary checking with world bounds
+            // Boundary checking with world bounds (1100x1100 map)
             if (player.x < 10) player.x = 10;
-            if (player.x > 790) player.x = 790;
+            if (player.x > 1090) player.x = 1090;
             if (player.y < 10) player.y = 10;
-            if (player.y > 790) player.y = 790;
+            if (player.y > 1090) player.y = 1090;
             
             // Collision with buildings
             for (let building of buildings) {
@@ -680,10 +719,12 @@
         }
 
         function checkDeliveries() {
+            if (gameState !== 'playing') return;
+            
             customers.forEach(customer => {
                 if (!customer.delivered && customer.building) {
                     const b = customer.building;
-                    // Register delivery when player touches the building or its outer indicator (padding)
+                    // Collision area is slightly larger than the building (padding 20)
                     if (player.x >= b.x1 - 20 && player.x <= b.x2 + 20 &&
                         player.y >= b.y1 - 20 && player.y <= b.y2 + 20) {
                         customer.delivered = true;
@@ -694,9 +735,138 @@
                         
                         const instructions = document.getElementById('instructions');
                         instructions.style.display = 'none';
+                        
+                        // Check for win condition
+                        if (pizzasDelivered >= totalCustomers) {
+                            startCutscene();
+                        }
                     }
                 }
             });
+        }
+        
+        function startCutscene() {
+            gameState = 'cutscene';
+            cutsceneStep = 0;
+            cutsceneTimer = 0;
+        }
+        
+        function updateCutscene() {
+            cutsceneTimer++;
+            // Step 0: Walking tired (1.5s)
+            if (cutsceneTimer > 90 && cutsceneStep === 0) { cutsceneStep = 1; cutsceneTimer = 0; }
+            // Step 1: Handing over pizza (1s)
+            if (cutsceneTimer > 60 && cutsceneStep === 1) { cutsceneStep = 2; cutsceneTimer = 0; }
+            // Step 2: Walking back (1.5s)
+            if (cutsceneTimer > 90 && cutsceneStep === 2) { cutsceneStep = 3; cutsceneTimer = 0; }
+            // Step 3: Entering shop / Getting paid (1s)
+            if (cutsceneTimer > 60 && cutsceneStep === 3) { 
+                money += 115; // Reward
+                gameState = 'win'; 
+            }
+        }
+        
+        function drawCutscene() {
+            // Draw on the minimap canvas to overlay the city map
+            minimapCtx.fillStyle = 'rgba(44, 62, 80, 0.95)';
+            minimapCtx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
+            
+            // Simple background elements (street/shop) scaled to minimap size
+            minimapCtx.fillStyle = '#7f8c8d';
+            minimapCtx.fillRect(0, minimapCanvas.height * 0.6, minimapCanvas.width, minimapCanvas.height * 0.4); // Ground
+            
+            minimapCtx.fillStyle = '#ecf0f1';
+            minimapCtx.fillRect(minimapCanvas.width * 0.6, minimapCanvas.height * 0.3, minimapCanvas.width * 0.3, minimapCanvas.height * 0.3); // Shop building
+            
+            minimapCtx.fillStyle = '#f39c12';
+            minimapCtx.fillRect(minimapCanvas.width * 0.65, minimapCanvas.height * 0.4, minimapCanvas.width * 0.1, minimapCanvas.height * 0.1); // Door
+            
+            const charX = minimapCanvas.width * 0.2 + (cutsceneStep * minimapCanvas.width * 0.1); 
+            const charY = minimapCanvas.height * 0.5;
+            
+            // Character (tired slouch)
+            minimapCtx.fillStyle = '#2c3e50';
+            minimapCtx.fillRect(charX, charY, 40, 60); // Body
+            
+            minimapCtx.fillStyle = '#ffdbac';
+            minimapCtx.fillRect(charX + 5, charY - 30, 30, 30); // Head (looking down)
+            
+            // Pizza Box
+            minimapCtx.fillStyle = '#e67e22';
+            minimapCtx.fillRect(charX + 45, charY + 15, 40, 30);
+            minimapCtx.fillStyle = '#fff';
+            minimapCtx.font = '20px Arial';
+            minimapCtx.fillText("🍕", charX + 50, charY + 38);
+            
+            minimapCtx.fillStyle = '#fff';
+            minimapCtx.font = '32px Arial';
+            minimapCtx.textAlign = 'center';
+            
+            if (cutsceneStep === 0) minimapCtx.fillText("...So tired...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 1) minimapCtx.fillText("Last one...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 2) minimapCtx.fillText("Back to the shop...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 3) minimapCtx.fillText("+$115", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            
+            minimapCtx.textAlign = 'left';
+        }
+        
+        function updateCutscene() {
+            cutsceneTimer++;
+            // Step 0: Walking tired (1.5s)
+            if (cutsceneTimer > 90 && cutsceneStep === 0) { cutsceneStep = 1; cutsceneTimer = 0; }
+            // Step 1: Handing over pizza (1s)
+            if (cutsceneTimer > 60 && cutsceneStep === 1) { cutsceneStep = 2; cutsceneTimer = 0; }
+            // Step 2: Walking back (1.5s)
+            if (cutsceneTimer > 90 && cutsceneStep === 2) { cutsceneStep = 3; cutsceneTimer = 0; }
+            // Step 3: Entering shop / Getting paid (1s)
+            if (cutsceneTimer > 60 && cutsceneStep === 3) { 
+                money += 115; // Reward
+                gameState = 'win'; 
+            }
+        }
+        
+        function drawCutscene() {
+            // Draw on the minimap canvas to overlay the city map
+            minimapCtx.fillStyle = 'rgba(44, 62, 80, 0.95)';
+            minimapCtx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
+            
+            // Simple background elements (street/shop) scaled to minimap size
+            minimapCtx.fillStyle = '#7f8c8d';
+            minimapCtx.fillRect(0, minimapCanvas.height * 0.6, minimapCanvas.width, minimapCanvas.height * 0.4); // Ground
+            
+            minimapCtx.fillStyle = '#ecf0f1';
+            minimapCtx.fillRect(minimapCanvas.width * 0.6, minimapCanvas.height * 0.3, minimapCanvas.width * 0.3, minimapCanvas.height * 0.3); // Shop building
+            
+            minimapCtx.fillStyle = '#f39c12';
+            minimapCtx.fillRect(minimapCanvas.width * 0.65, minimapCanvas.height * 0.4, minimapCanvas.width * 0.1, minimapCanvas.height * 0.1); // Door
+            
+            const charX = minimapCanvas.width * 0.2 + (cutsceneStep * minimapCanvas.width * 0.1); 
+            const charY = minimapCanvas.height * 0.5;
+            
+            // Character (tired slouch)
+            minimapCtx.fillStyle = '#2c3e50';
+            minimapCtx.fillRect(charX, charY, 40, 60); // Body
+            
+            minimapCtx.fillStyle = '#ffdbac';
+            minimapCtx.fillRect(charX + 5, charY - 30, 30, 30); // Head (looking down)
+            
+            // Pizza Box
+            minimapCtx.fillStyle = '#e67e22';
+            minimapCtx.fillRect(charX + 45, charY + 15, 40, 30);
+            minimapCtx.fillStyle = '#fff';
+            minimapCtx.font = '20px Arial';
+            minimapCtx.fillText("🍕", charX + 50, charY + 38);
+            
+            minimapCtx.fillStyle = '#fff';
+            minimapCtx.font = '32px Arial';
+            minimapCtx.textAlign = 'center';
+            
+            if (cutsceneStep === 0) minimapCtx.fillText("...So tired...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 1) minimapCtx.fillText("Last one...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 2) minimapCtx.fillText("Back to the shop...", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            if (cutsceneStep === 3) minimapCtx.fillText("+$115", minimapCanvas.width / 2, minimapCanvas.height * 0.2);
+            
+            minimapCtx.textAlign = 'left';
         }
 
         function updateTimer() {
@@ -709,7 +879,7 @@
                 timerEl.classList.add('time-warning');
             }
 
-            if (timeLeft <= 0) {
+            if (timeLeft <= 0 && gameState === 'playing') {
                 endGame();
             }
         }
@@ -837,15 +1007,9 @@
 
         function endGame() {
             gameActive = false;
-            
-            const gameOverScreen = document.getElementById('gameOverScreen');
-            const finalScore = document.getElementById('finalScore');
-            const pizzasCount = document.getElementById('pizzasCount');
-            
-            finalScore.textContent = 'Final Score: ' + score;
-            pizzasCount.textContent = 'Pizzas Delivered: ' + pizzasDelivered + '/' + totalCustomers;
-            
-            gameOverScreen.classList.add('show');
+            gameState = 'fail';
+            cutsceneStep = 0;
+            cutsceneTimer = 0;
         }
         
         function restartGame() {
@@ -855,7 +1019,29 @@
             pizzasDelivered = 0;
             document.getElementById('gameOverScreen').classList.remove('show');
             initCustomers();
+            spawnPlayerRandomly();
             updateHUD();
+        }
+        
+        function spawnPlayerRandomly() {
+            let x, y;
+            let attempts = 0;
+            do {
+                x = Math.random() * 1100;
+                y = Math.random() * 1100;
+                attempts++;
+            } while (isInsideAnyBuilding(x, y) && attempts < 100);
+            player.x = x;
+            player.y = y;
+        }
+        
+        function isInsideAnyBuilding(x, y) {
+            for (let b of buildings) {
+                if (x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         function drawPlayer() {
@@ -1229,8 +1415,8 @@
             minimapCtx.fillStyle = '#1a252f';
             minimapCtx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
             
-            const scaleX = minimapCanvas.width / 800;
-            const scaleY = minimapCanvas.height / 800;
+            const scaleX = minimapCanvas.width / 1100;
+            const scaleY = minimapCanvas.height / 1100;
             
             // Draw buildings with colors and height indicators
             buildings.forEach(building => {
@@ -1244,14 +1430,14 @@
                 );
                 minimapCtx.globalAlpha = 1;
                 
-                // Highlight customer buildings with delivery status
-                if (building.customer) {
-                    // Check if this customer building has been delivered
-                    const cust = customers.find(c => 
-                        Math.abs(c.x - (building.x1 + building.x2) / 2) < 1 &&
-                        Math.abs(c.y - (building.y1 + building.y2) / 2) < 1
-                    );
-                    if (cust && cust.delivered) {
+                // Highlight only active delivery buildings with delivery status
+                const cust = customers.find(c => 
+                    Math.abs(c.x - (building.x1 + building.x2) / 2) < 1 &&
+                    Math.abs(c.y - (building.y1 + building.y2) / 2) < 1
+                );
+                if (cust) {
+                    // This building is an active delivery point
+                    if (cust.delivered) {
                         minimapCtx.strokeStyle = '#27ae60'; // Green = delivered
                     } else {
                         minimapCtx.strokeStyle = '#FF4444'; // Red = not delivered
@@ -1268,30 +1454,14 @@
                     (building.y2 - building.y1) * scaleY
                 );
                 
-                // Draw colored delivery status dot inside customer buildings
-                if (building.customer) {
-                    const cust = customers.find(c => 
-                        Math.abs(c.x - (building.x1 + building.x2) / 2) < 1 &&
-                        Math.abs(c.y - (building.y1 + building.y2) / 2) < 1
-                    );
-                    const dotColor = (cust && cust.delivered) ? '#27ae60' : '#FF4444';
-                    const midX = building.x1 * scaleX + ((building.x2 - building.x1) * scaleX) / 2;
-                    const midY = building.y1 * scaleY + ((building.y2 - building.y1) * scaleY) / 2;
-                    
-                    minimapCtx.fillStyle = dotColor;
-                    minimapCtx.beginPath();
-                    minimapCtx.arc(midX, midY, 3, 0, Math.PI * 2);
-                    minimapCtx.fill();
-                } else {
-                    // Draw story count indicator for non-customer buildings
-                    const midX = building.x1 * scaleX + ((building.x2 - building.x1) * scaleX) / 2;
-                    const midY = building.y1 * scaleY + ((building.y2 - building.y1) * scaleY) / 2;
-                    minimapCtx.fillStyle = '#fff';
-                    minimapCtx.font = '8px Arial';
-                    minimapCtx.textAlign = 'center';
-                    minimapCtx.textBaseline = 'middle';
-                    minimapCtx.fillText(building.height || '1', midX, midY);
-                }
+                // Draw story count indicator for non-customer buildings
+                const midX = building.x1 * scaleX + ((building.x2 - building.x1) * scaleX) / 2;
+                const midY = building.y1 * scaleY + ((building.y2 - building.y1) * scaleY) / 2;
+                minimapCtx.fillStyle = '#fff';
+                minimapCtx.font = '8px Arial';
+                minimapCtx.textAlign = 'center';
+                minimapCtx.textBaseline = 'middle';
+                minimapCtx.fillText(building.height || '1', midX, midY);
             });
             
             // Draw customers on minimap
@@ -1359,42 +1529,63 @@
 
         function gameLoop() {
             if (gameActive) {
-                // Debounced overlay toggles (checked every frame)
-                if (keys['y'] && !keys['y_handled']) {
-                    keys['y_handled'] = true;
-                    shopOpen = !shopOpen;
-                    if (shopOpen) canvas.exitPointerLock?.();
-                    updateShopDisplay();
-                }
-                if (!keys['y']) keys['y_handled'] = false;
+                if (gameState === 'cutscene') {
+                    updateCutscene();
+                    drawCutscene();
+                } else if (gameState === 'playing') {
+                    // Debounced overlay toggles (checked every frame)
+                    if (keys['y'] && !keys['y_handled']) {
+                        keys['y_handled'] = true;
+                        shopOpen = !shopOpen;
+                        if (shopOpen) canvas.exitPointerLock?.();
+                        updateShopDisplay();
+                    }
+                    if (!keys['y']) keys['y_handled'] = false;
 
-                if (keys['q'] && !keys['q_handled']) {
-                    keys['q_handled'] = true;
-                    ownerPanelOpen = !ownerPanelOpen;
-                    if (ownerPanelOpen) canvas.exitPointerLock?.();
-                    updateShopDisplay();
-                }
-                if (!keys['q']) keys['q_handled'] = false;
+                    if (keys['q'] && !keys['q_handled']) {
+                        keys['q_handled'] = true;
+                        ownerPanelOpen = !ownerPanelOpen;
+                        if (ownerPanelOpen) canvas.exitPointerLock?.();
+                        updateShopDisplay();
+                    }
+                    if (!keys['q']) keys['q_handled'] = false;
 
-                if (!shopOpen && !ownerPanelOpen) {
-                    handleInput();
-                    updatePlayer();
-                    updateNPCs();
-                    checkDeliveries();
-                    updateTimer();
-                }
-                updateHUD();
+                    if (!shopOpen && !ownerPanelOpen) {
+                        handleInput();
+                        updatePlayer();
+                        updateNPCs();
+                        checkDeliveries();
+                        updateTimer();
+                    }
+                    updateHUD();
 
-                // Do NOT rebuild shop DOM every frame — it destroys click handlers.
-                if (shopOpen || ownerPanelOpen) {
-                    const sm = document.getElementById('shopMoney');
-                    if (sm) sm.textContent = money;
-                    const om = document.getElementById('ownerMoney');
-                    if (om) om.textContent = money;
-                }
+                    // Do NOT rebuild shop DOM every frame — it destroys click handlers.
+                    if (shopOpen || ownerPanelOpen) {
+                        const sm = document.getElementById('shopMoney');
+                        if (sm) sm.textContent = money;
+                        const om = document.getElementById('ownerMoney');
+                        if (om) om.textContent = money;
+                    }
 
-                drawPlayer();
-                drawMinimap();
+                    drawPlayer();
+                    drawMinimap();
+                } else if (gameState === 'win' || gameState === 'fired') {
+                    // Win/Fired screen overlay on minimap
+                    minimapCtx.fillStyle = 'rgba(44, 62, 80, 0.95)';
+                    minimapCtx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
+                    
+                    minimapCtx.fillStyle = '#fff';
+                    minimapCtx.font = '48px Arial';
+                    minimapCtx.textAlign = 'center';
+                    if (gameState === 'win') {
+                        minimapCtx.fillText("Shift Over!", minimapCanvas.width / 2, minimapCanvas.height * 0.4);
+                    } else {
+                        minimapCtx.fillText("You're Fired!", minimapCanvas.width / 2, minimapCanvas.height * 0.4);
+                    }
+                    minimapCtx.font = '24px Arial';
+                    minimapCtx.fillText("Press R to Restart", minimapCanvas.width / 2, minimapCanvas.height * 0.6);
+                    minimapCtx.textAlign = 'left';
+                }
             }
 
             requestAnimationFrame(gameLoop);
@@ -1418,6 +1609,7 @@
         initBuildings();
         initCustomers();
         initNPCs();
+        spawnPlayerRandomly();
         updateShopDisplay();
         gameLoop();
     </script>
